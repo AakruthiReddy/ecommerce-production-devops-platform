@@ -21,6 +21,7 @@ services:
     container_name: shopsphere-backend
     environment:
       DATABASE_URL: postgresql+psycopg://shopsphere:shopsphere_dev_password@db:5432/shopsphere_db
+      SECRET_KEY: ${SECRET_KEY}
     ports:
       - "8000:8000"
     depends_on:
