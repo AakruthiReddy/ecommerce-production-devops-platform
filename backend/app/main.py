@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.products import router as products_router
 from app.api.auth import router as auth_router
+from app.api import cart
+from app.api import orders
 app = FastAPI(
     title="ShopSphere API",
     description="Backend API for the E-Commerce Production DevOps Platform",
@@ -18,6 +20,8 @@ app.add_middleware(
 
 app.include_router(products_router)
 app.include_router(auth_router)
+app.include_router(cart.router)
+app.include_router(orders.router)
 
 @app.get("/")
 def root():
