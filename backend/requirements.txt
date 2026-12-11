@@ -9,3 +9,5 @@ passlib[bcrypt]
 python-multipart
 email-validator
 pwdlib[argon2]
+pytest
+httpx
