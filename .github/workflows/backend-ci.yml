@@ -42,15 +42,32 @@ jobs:
     runs-on: ubuntu-latest
     needs: backend-tests
 
+    permissions:
+      contents: read
+      packages: write
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Build backend Docker image
-        run: |
-          docker build -t shopsphere-backend:ci ./backend
+      - name: Build and push backend Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/aakruthireddy/shopsphere-backend:latest
 
-      - name: Build frontend Docker image
-        run: |
-          docker build -t shopsphere-frontend:ci ./frontend
-    
+      - name: Build and push frontend Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/aakruthireddy/shopsphere-frontend:latest
