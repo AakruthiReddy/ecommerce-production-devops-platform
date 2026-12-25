@@ -1,5 +1,4 @@
 
-
 pipeline {
     agent any
 
@@ -60,6 +59,43 @@ pipeline {
                 '''
             }
         }
+
+        stage('Push Images to GHCR') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'ghcr-credentials',
+                    usernameVariable: 'GHCR_USERNAME',
+                    passwordVariable: 'GHCR_TOKEN'
+                )]) {
+                    sh '''
+                        set +x
+
+                        echo "$GHCR_TOKEN" | docker login ghcr.io \
+                            -u "$GHCR_USERNAME" --password-stdin
+
+                        docker tag shopsphere-backend:${BUILD_NUMBER} \
+                            ghcr.io/aakruthireddy/shopsphere-backend:${BUILD_NUMBER}
+
+                        docker tag shopsphere-backend:${BUILD_NUMBER} \
+                            ghcr.io/aakruthireddy/shopsphere-backend:latest
+
+                        docker tag shopsphere-frontend:${BUILD_NUMBER} \
+                            ghcr.io/aakruthireddy/shopsphere-frontend:${BUILD_NUMBER}
+
+                        docker tag shopsphere-frontend:${BUILD_NUMBER} \
+                            ghcr.io/aakruthireddy/shopsphere-frontend:latest
+
+                        docker push ghcr.io/aakruthireddy/shopsphere-backend:${BUILD_NUMBER}
+                        docker push ghcr.io/aakruthireddy/shopsphere-backend:latest
+
+                        docker push ghcr.io/aakruthireddy/shopsphere-frontend:${BUILD_NUMBER}
+                        docker push ghcr.io/aakruthireddy/shopsphere-frontend:latest
+
+                        docker logout ghcr.io
+                    '''
+                }
+            }
+        }
     }
 
     post {
@@ -74,4 +110,3 @@ pipeline {
         }
     }
 }
-
